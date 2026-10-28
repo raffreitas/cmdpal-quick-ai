@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+.vs/
+TestResults/
+**/AppPackages/
+*.user
+*.suo
+*.pfx
+*.cer
+*.msix
+*.msixbundle
+*.appx
+*.appxbundle
+**/accounts.dpapi*
+**/accounts.lock
