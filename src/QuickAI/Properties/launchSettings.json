@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "QuickAI (Package)": {
+      "commandName": "MsixPackage",
+      "doNotLaunchApp": true
+    },
+    "QuickAI (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
