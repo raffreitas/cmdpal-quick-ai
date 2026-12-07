@@ -104,7 +104,30 @@ public sealed class QuickAIPageTests
         current.GetContent();
 
         Assert.AreEqual(0, fixture.Provider.GenerationCalls);
-        Assert.IsInstanceOfType<NoOpCommand>(page.GetItems().Single().Command);
+        Assert.AreSame(fixture.Settings, page.GetItems().Single().Command);
+    }
+
+    [TestMethod]
+    public async Task SignInPreservesTheDraftAndStillRequiresOpeningTheAnswer()
+    {
+        using var fixture = await PageFixture.CreateAsync();
+        await fixture.Auth.Service.SignOutAsync(fixture.Auth.AccountId);
+        using var page = fixture.CreateQuickAIPage();
+        const string draft = "  Keep my question.  ";
+        page.SearchText = draft;
+
+        var item = page.GetItems().Single();
+        Assert.AreSame(fixture.Settings, item.Command);
+        Assert.AreEqual("Open ChatGPT account settings", item.Title);
+
+        await fixture.Auth.Service.SignInAsync();
+        await Eventually.TrueAsync(() => page.GetItems().Single().Command is AnswerPage,
+            "The question was not ready after sign-in.");
+        Assert.AreEqual(draft, page.SearchText);
+        Assert.AreEqual(0, fixture.Provider.GenerationCalls);
+
+        await page.PreparedAnswer().OpenAndWaitAsync();
+        Assert.AreEqual(draft, fixture.Provider.Requests.Single().Prompt);
     }
 
     [TestMethod]

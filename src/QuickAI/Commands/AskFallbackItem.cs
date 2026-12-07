@@ -45,10 +45,13 @@ internal sealed partial class AskFallbackItem : FallbackCommandItem, IDisposable
             _page = page;
         }
         previous?.Dispose();
+        var hasQuery = !string.IsNullOrWhiteSpace(query);
+        var catalog = _catalog.Snapshot;
+        var openSettings = hasQuery && page is null && catalog.RequiresSignIn;
         // An empty title hides the fallback item.
-        Title = string.IsNullOrWhiteSpace(query) ? string.Empty : "Ask Quick AI: " + query.Trim();
-        Subtitle = string.IsNullOrWhiteSpace(query) ? string.Empty : _catalog.Snapshot.Status;
-        Command = (ICommand?)page ?? new NoOpCommand();
+        Title = hasQuery ? "Ask Quick AI: " + query.Trim() : string.Empty;
+        Subtitle = !hasQuery ? string.Empty : openSettings ? "Open ChatGPT account settings" : catalog.Status;
+        Command = openSettings ? _settings : (ICommand?)page ?? new NoOpCommand();
     }
 
     public void Dispose()
