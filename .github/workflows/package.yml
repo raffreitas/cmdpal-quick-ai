@@ -1,6 +1,12 @@
 name: Package MSIX
 
 on:
+  pull_request:
+    paths:
+      - .github/workflows/package.yml
+      - build/Build-StoreBundle.ps1
+      - src/QuickAI/Package.appxmanifest
+      - src/QuickAI/QuickAI.csproj
   push:
     tags: ['v*']
   workflow_dispatch:
@@ -31,7 +37,7 @@ jobs:
       - name: Build and verify the Store bundle
         shell: pwsh
         env:
-          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+          RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.release_tag || 'v0.1.0' }}
         run: ./build/Build-StoreBundle.ps1 -ReleaseTag $env:RELEASE_TAG -OutputDirectory (Join-Path $env:RUNNER_TEMP 'store')
       - name: Upload the Store bundle
         uses: actions/upload-artifact@v7
