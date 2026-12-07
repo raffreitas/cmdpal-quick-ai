@@ -10,6 +10,8 @@ namespace QuickAI.Services.Inference;
 internal sealed record CatalogSnapshot(string? AccountId, string AccountLabel, long Version, AiModel[] Models,
     AiModel? Selected, bool Loading, AiFailure? Failure)
 {
+    public bool RequiresSignIn => AccountId is null || Failure?.Kind == AiFailureKind.Authentication;
+
     /// <summary>
     /// Why a question cannot be asked yet, or the model that will answer it. OpenAI's
     /// guidelines ask to show "Using ChatGPT plan" next to the composer or model selector.

@@ -109,7 +109,9 @@ internal sealed partial class QuickAIPage : DynamicListPage, IDisposable
     {
         var empty = string.IsNullOrWhiteSpace(_draft);
         var ready = catalog.Selected is not null;
-        var title = !ready ? "ChatGPT connection"
+        var openSettings = !empty && _prepared is null && catalog.RequiresSignIn;
+        var title = openSettings ? "Open ChatGPT account settings"
+            : !ready ? "ChatGPT connection"
             // After an answer the host keeps the previous question selected in the box; typing replaces it.
             : empty ? (continuing ? "Type a follow-up question" : "What would you like to ask?")
             : continuing ? "Ask follow-up" : "Ask AI";
@@ -133,7 +135,8 @@ internal sealed partial class QuickAIPage : DynamicListPage, IDisposable
             more = [model, .. more];
         }
 
-        return new ListItem((ICommand?)_prepared ?? new NoOpCommand())
+        ICommand command = openSettings ? _settings : (ICommand?)_prepared ?? new NoOpCommand();
+        return new ListItem(command)
         {
             Icon = new IconInfo(icon),
             Title = title,

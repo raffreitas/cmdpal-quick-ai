@@ -1,0 +1,58 @@
+name: Package MSIX
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Version to package (for example, v0.1.0)'
+        type: string
+        required: true
+        default: v0.1.0
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  package:
+    needs: ci
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Build and verify the Store bundle
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+        run: ./build/Build-StoreBundle.ps1 -ReleaseTag $env:RELEASE_TAG -OutputDirectory (Join-Path $env:RUNNER_TEMP 'store')
+      - name: Upload the Store bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: quickai-store-bundle
+          path: ${{ runner.temp }}/store/*.msixbundle
+          if-no-files-found: error
+
+  draft:
+    if: github.event_name == 'push'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create draft release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          if ! gh release view "$RELEASE_TAG" --json id >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --verify-tag --draft --generate-notes --title "Quick AI $RELEASE_TAG"
+          fi

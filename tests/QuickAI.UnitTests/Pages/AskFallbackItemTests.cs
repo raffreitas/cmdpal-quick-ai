@@ -54,6 +54,23 @@ public sealed class AskFallbackItemTests
     }
 
     [TestMethod]
+    public async Task SignedOutQueryOpensSettingsWithoutSending()
+    {
+        using var fixture = await PageFixture.CreateAsync();
+        await fixture.Auth.Service.SignOutAsync(fixture.Auth.AccountId);
+        using var fallback = Create(fixture);
+
+        fallback.UpdateQuery("my first question");
+        Assert.AreEqual("Ask Quick AI: my first question", fallback.Title);
+        Assert.AreSame(fixture.Settings, fallback.Command);
+        Assert.AreEqual(0, fixture.Provider.GenerationCalls);
+
+        fallback.UpdateQuery(string.Empty);
+        Assert.AreEqual(string.Empty, fallback.Title);
+        Assert.IsInstanceOfType<NoOpCommand>(fallback.Command);
+    }
+
+    [TestMethod]
     public async Task RootSearchQuestionStartsANewConversation()
     {
         using var fixture = await PageFixture.CreateAsync();
