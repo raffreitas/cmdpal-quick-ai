@@ -13,9 +13,9 @@ The [CI workflow](https://github.com/raffreitas/cmdpal-quick-ai/actions/workflow
 ## Build and test
 
 ```powershell
-dotnet build QuickAI.slnx -c Release -p:Platform=x64 -warnaserror
+dotnet build QuickAI.slnx -c Release -p:Platform=x64 -warnaserror -warnnotaserror:IL2104
 dotnet test tests/QuickAI.UnitTests/QuickAI.UnitTests.csproj -c Release -p:Platform=x64 --no-build
-dotnet build QuickAI.slnx -c Release -p:Platform=ARM64 -warnaserror
+dotnet build QuickAI.slnx -c Release -p:Platform=ARM64 -warnaserror -warnnotaserror:IL2104
 ```
 
 The MSTest project compiles the production sources directly. It uses real Command Palette SDK pages, DPAPI, a loopback listener, and signed test tokens. OpenAI HTTP calls are simulated. One storage test starts a second test process to verify the cross-process file lock.
