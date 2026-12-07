@@ -25,7 +25,8 @@ jobs:
         with:
           global-json-file: global.json
       - name: Build solution
-        run: dotnet build QuickAI.slnx -c Release -p:Platform=${{ matrix.platform }} -warnaserror
+        # The Windows SDK and WinRT.Runtime emit IL2104 summaries during Release trimming.
+        run: dotnet build QuickAI.slnx -c Release -p:Platform=${{ matrix.platform }} -warnaserror -warnnotaserror:IL2104
       - name: Run tests
         if: matrix.platform == 'x64'
         run: dotnet test tests/QuickAI.UnitTests/QuickAI.UnitTests.csproj -c Release -p:Platform=x64 --no-build --logger trx --results-directory (Join-Path $env:GITHUB_WORKSPACE 'TestResults')
