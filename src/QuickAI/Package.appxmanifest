@@ -9,13 +9,13 @@
   IgnorableNamespaces="uap uap3 rescap">
 
   <Identity
-    Name="QuickAI"
-    Publisher="CN=raffreitas"
+    Name="RafaelFreitas.QuickAIforCommandPalette"
+    Publisher="CN=5F8E2DBB-1E99-4573-87EA-8A88F865A2A6"
     Version="0.0.1.0" />
 
   <Properties>
     <DisplayName>Quick AI</DisplayName>
-    <PublisherDisplayName>raffreitas</PublisherDisplayName>
+    <PublisherDisplayName>Rafael Freitas</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
 
