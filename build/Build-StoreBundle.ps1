@@ -65,10 +65,15 @@ try {
         $packages = @(Get-ChildItem -LiteralPath $packageOutput -Recurse -File -Filter '*.msix')
         if ($packages.Count -ne 1) { throw "Expected one MSIX for $platform. Found $($packages.Count)." }
         $package = $packages[0]
-        $actual = (Read-PackageXml $package.FullName 'AppxManifest.xml').Package.Identity
+        $packagedManifest = (Read-PackageXml $package.FullName 'AppxManifest.xml').Package
+        $actual = $packagedManifest.Identity
         if ($actual.Name -cne $identity.Name -or $actual.Publisher -cne $identity.Publisher -or
             $actual.Version -ne $version -or $actual.ProcessorArchitecture -ne $architecture) {
             throw "Unexpected identity, version, or architecture in $($package.Name)."
+        }
+        if ($packagedManifest.Properties.DisplayName -cne $manifest.Package.Properties.DisplayName -or
+            $packagedManifest.Properties.PublisherDisplayName -cne $manifest.Package.Properties.PublisherDisplayName) {
+            throw "Unexpected product or publisher display name in $($package.Name)."
         }
         Copy-Item -LiteralPath $package.FullName -Destination (Join-Path $bundleInputs "QuickAI_${version}_$architecture.msix")
     }

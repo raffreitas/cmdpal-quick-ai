@@ -14,7 +14,7 @@
     Version="0.0.1.0" />
 
   <Properties>
-    <DisplayName>Quick AI</DisplayName>
+    <DisplayName>Quick AI for Command Palette</DisplayName>
     <PublisherDisplayName>Rafael Freitas</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
